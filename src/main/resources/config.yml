@@ -92,9 +92,9 @@ ranks:
     description:
       - "<#c4b5fd>Всё из Diamond и ещё:</#c4b5fd>"
       - "<#a78bfa>Префикс Emerald в чате и табе</#a78bfa>"
-  netherite:
+  netherit:
     display-name: "<gradient:#f5d0fe:#a855f7><bold>Netherite</bold></gradient>"
-    group: netherite
+    group: netherit
     price: 500
     order: 6
     material: NETHERITE_INGOT

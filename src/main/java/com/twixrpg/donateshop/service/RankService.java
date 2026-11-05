@@ -196,7 +196,9 @@ public final class RankService {
     }
 
     public static String plainName(DonateRank rank) {
-        return rank == null ? "?" : rank.id();
+        if (rank == null) return "?";
+        String stripped = rank.displayName() == null ? "" : rank.displayName().replaceAll("<[^>]+>", "").trim();
+        return stripped.isEmpty() ? rank.id() : stripped;
     }
 
     /** Текст срока для сообщений: "навсегда" / "7 дн." / "до 01.01.2027 12:00". */

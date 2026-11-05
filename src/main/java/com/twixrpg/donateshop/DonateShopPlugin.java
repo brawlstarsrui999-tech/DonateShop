@@ -15,6 +15,11 @@ import org.bukkit.event.Listener;
 import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.plugin.java.JavaPlugin;
 
+import java.io.File;
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+
 /**
  * DonateShop — донат-магазин Twix (Paper 1.21.11).
  * /donshop: Привилегии (LuckPerms-группы на 7/15 дней или навсегда, с апгрейдом
@@ -33,6 +38,9 @@ public final class DonateShopPlugin extends JavaPlugin implements Listener {
     @Override
     public void onEnable() {
         saveDefaultConfig();
+        if (migrateLegacyConfig()) {
+            reloadConfig();
+        }
         config = new ShopConfig(getLogger());
         config.load(getConfig());
 
@@ -93,11 +101,33 @@ public final class DonateShopPlugin extends JavaPlugin implements Listener {
     }
 
     public void reloadShop() {
+        migrateLegacyConfig();
         reloadConfig();
         config.load(getConfig());
         dataStore.load();
         points.init();
         logItemsPluginStatus();
+    }
+
+    /** Автообновление старого config.yml на сервере (netherite -> netherit) с сохранением комментариев. */
+    private boolean migrateLegacyConfig() {
+        File cfgFile = new File(getDataFolder(), "config.yml");
+        if (!cfgFile.exists()) return false;
+        try {
+            String raw = Files.readString(cfgFile.toPath(), StandardCharsets.UTF_8);
+            String updated = raw
+                    .replace("\n  netherite:\n", "\n  netherit:\n")
+                    .replace("\r\n  netherite:\r\n", "\r\n  netherit:\r\n")
+                    .replace("group: netherite", "group: netherit");
+            if (!updated.equals(raw)) {
+                Files.writeString(cfgFile.toPath(), updated, StandardCharsets.UTF_8);
+                getLogger().info("[DonateShop] config.yml обновлён: айди привилегии netherite -> netherit.");
+                return true;
+            }
+        } catch (IOException e) {
+            getLogger().warning("[DonateShop] Не удалось обновить config.yml: " + e.getMessage());
+        }
+        return false;
     }
 
     private void logItemsPluginStatus() {

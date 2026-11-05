@@ -27,17 +27,26 @@ public final class PlayerDataStore {
         if (!file.exists()) return;
         YamlConfiguration yaml = YamlConfiguration.loadConfiguration(file);
         if (yaml.getConfigurationSection("players") == null) return;
+        boolean migrated = false;
         for (String key : yaml.getConfigurationSection("players").getKeys(false)) {
             try {
                 UUID uuid = UUID.fromString(key);
                 String rankId = yaml.getString("players." + key + ".rank");
                 long expires = yaml.getLong("players." + key + ".expires", OwnedRank.PERMANENT);
                 if (rankId != null && !rankId.isBlank()) {
-                    owned.put(uuid, new OwnedRank(rankId.toLowerCase(), expires));
+                    String normalized = rankId.trim().toLowerCase();
+                    if ("netherite".equals(normalized)) {
+                        normalized = "netherit";
+                        migrated = true;
+                    }
+                    owned.put(uuid, new OwnedRank(normalized, expires));
                 }
             } catch (IllegalArgumentException ignored) {
                 logger.warning("[DonateShop] Битый UUID в players.yml: " + key);
             }
+        }
+        if (migrated) {
+            save();
         }
     }
 

@@ -52,7 +52,7 @@ TwixCoin **автоматически возвращаются** игроку.
 | Плагин | Зачем |
 |---|---|
 | **PlayerPoints** | Валюта TwixCoin (баланс, списание, возврат) |
-| **LuckPerms** | Группы привилегий. Группы нужно создать один раз: `/lp creategroup coal`, `/lp creategroup iron`, `/lp creategroup gold`, `/lp creategroup diamond`, `/lp creategroup emerald`, `/lp creategroup netherite`, затем настроить префиксы/права групп |
+| **LuckPerms** | Группы привилегий. Группы нужно создать один раз: `/lp creategroup coal`, `/lp creategroup iron`, `/lp creategroup gold`, `/lp creategroup diamond`, `/lp creategroup emerald`, `/lp creategroup netherit`, затем настроить префиксы/права групп |
 | **TwixRPGItems / SuperItemsTwix** | Сами супер-предметы и ячейки (`/twixitems give ...`) |
 
 Все три — `softdepend`: без PlayerPoints/LuckPerms покупки блокируются с понятным сообщением игроку, деньги не списываются.

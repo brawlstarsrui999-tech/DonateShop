@@ -155,7 +155,13 @@ public final class ShopConfig {
     }
 
     public DonateRank rank(String id) {
-        return id == null ? null : ranksById.get(id.toLowerCase());
+        if (id == null) return null;
+        String key = id.toLowerCase();
+        DonateRank found = ranksById.get(key);
+        if (found == null && "netherite".equals(key)) {
+            found = ranksById.get("netherit");
+        }
+        return found;
     }
 
     public List<ShopProduct> products() {
