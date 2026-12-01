@@ -34,11 +34,11 @@ public final class MenuManager {
     private static final String TITLE_CONFIRM = "<gradient:#f5d0fe:#a855f7><bold>Подтверждение покупки</bold></gradient>";
 
     /*
-     * Заголовок окна рисует ресурспак texturepack/DonateShop-Purple: вместо обычного текста
-     * в заголовок ставится символ шрифта donateshop:gui — плашка-надпись на всю шапку окна.
-     * U+E000 — небольшой сдвиг курсора, U+E101..E105 — плашки (DONATE SHOP, RANKS, ITEMS,
-     * DURATION, CONFIRM). Без ресурспака символы выглядят как пустые квадраты —
-     * тогда в config.yml ставится gui-labels: false и показываются обычные текстовые заголовки.
+     * Надписи окон (SHOP / RANKS / ITEMS / TIME / BUY) рисует ресурспак texturepack/DonateShop-Purple:
+     * в начало заголовка добавляется символ шрифта donateshop:gui (плашка-глиф).
+     * U+E000 сдвигает курсор к плашке, U+E101..E105 — сама плашка, U+E001 возвращает курсор
+     * в начало заголовка, так что обычный текст заголовка остаётся на своём месте.
+     * Без ресурспака символы выглядят как пустые квадраты — отключается gui-labels: false в config.yml.
      */
     private static final char LABEL_SHOP = '\uE101';
     private static final char LABEL_RANKS = '\uE102';
@@ -359,12 +359,12 @@ public final class MenuManager {
         return d.permanent() ? "Навсегда" : d.days() + " дней";
     }
 
-    /** Заголовок окна: плашка из ресурспака (см. LABEL_*) или, при gui-labels: false, обычный текст. */
+    /** Заголовок окна с надписью из ресурспака (см. LABEL_*); при gui-labels: false — без неё. */
     private String title(char label, String title) {
         if (!plugin.getConfig().getBoolean("gui-labels", true)) {
             return title;
         }
-        return "<white><font:donateshop:gui>\uE000" + label + "</font></white>";
+        return "<white><font:donateshop:gui>\uE000" + label + "\uE001</font></white>" + title;
     }
 
     /** Убрать MiniMessage-теги (для заголовка окна, где градиент строится заново). */
