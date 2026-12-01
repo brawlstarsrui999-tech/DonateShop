@@ -329,7 +329,7 @@ def main():
             "type": "minecraft:select",
             "property": "minecraft:display_context",
             "cases": [
-                {"when": "gui",
+                {"when": ["gui"],
                  "model": {"type": "minecraft:model", "model": "donateshop:item/pane"}},
             ],
             "fallback": {"type": "minecraft:model",

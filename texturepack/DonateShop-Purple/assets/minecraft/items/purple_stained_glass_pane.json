@@ -4,7 +4,9 @@
     "property": "minecraft:display_context",
     "cases": [
       {
-        "when": "gui",
+        "when": [
+          "gui"
+        ],
         "model": {
           "type": "minecraft:model",
           "model": "donateshop:item/pane"
