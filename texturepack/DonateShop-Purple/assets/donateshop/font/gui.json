@@ -1,0 +1,56 @@
+{
+  "providers": [
+    {
+      "type": "space",
+      "advances": {
+        "\ue000": 120.0,
+        "\ue001": -163.0
+      }
+    },
+    {
+      "type": "bitmap",
+      "file": "donateshop:font/label_shop.png",
+      "ascent": -59,
+      "height": 11,
+      "chars": [
+        "\ue101"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "donateshop:font/label_ranks.png",
+      "ascent": -59,
+      "height": 11,
+      "chars": [
+        "\ue102"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "donateshop:font/label_items.png",
+      "ascent": -59,
+      "height": 11,
+      "chars": [
+        "\ue103"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "donateshop:font/label_time.png",
+      "ascent": -59,
+      "height": 11,
+      "chars": [
+        "\ue104"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "donateshop:font/label_buy.png",
+      "ascent": -59,
+      "height": 11,
+      "chars": [
+        "\ue105"
+      ]
+    }
+  ]
+}

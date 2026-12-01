@@ -33,6 +33,19 @@ public final class MenuManager {
     private static final String TITLE_ITEMS = "<gradient:#e9d5ff:#7c3aed><bold>✦ Предметы ✦</bold></gradient>";
     private static final String TITLE_CONFIRM = "<gradient:#f5d0fe:#a855f7><bold>Подтверждение покупки</bold></gradient>";
 
+    /*
+     * Надписи окон (SHOP / RANKS / ITEMS / TIME / BUY) рисует ресурспак texturepack/DonateShop-Purple:
+     * в начало заголовка добавляется символ шрифта donateshop:gui (плашка-глиф).
+     * U+E000 сдвигает курсор к плашке, U+E101..E105 — сама плашка, U+E001 возвращает курсор
+     * в начало заголовка, так что обычный текст заголовка остаётся на своём месте.
+     * Без ресурспака символы выглядят как пустые квадраты — отключается gui-labels: false в config.yml.
+     */
+    private static final char LABEL_SHOP = '\uE101';
+    private static final char LABEL_RANKS = '\uE102';
+    private static final char LABEL_ITEMS = '\uE103';
+    private static final char LABEL_TIME = '\uE104';
+    private static final char LABEL_BUY = '\uE105';
+
     /** Слоты контента для списков (2 ряда по центру). */
     private static final int[] CONTENT_SLOTS = {10, 11, 12, 13, 14, 15, 16, 19, 20, 21, 22, 23, 24, 25};
 
@@ -46,7 +59,7 @@ public final class MenuManager {
 
     public void openMain(Player player) {
         ShopHolders.MainHolder holder = new ShopHolders.MainHolder();
-        Inventory inv = Bukkit.createInventory(holder, 27, Text.mm(TITLE_MAIN));
+        Inventory inv = Bukkit.createInventory(holder, 27, Text.mm(title(LABEL_SHOP, TITLE_MAIN)));
         holder.bind(inv);
         decorate(inv);
         inv.setItem(4, balanceHead(player));
@@ -85,7 +98,7 @@ public final class MenuManager {
 
     public void openRanks(Player player) {
         ShopHolders.RanksHolder holder = new ShopHolders.RanksHolder();
-        Inventory inv = Bukkit.createInventory(holder, 27, Text.mm(TITLE_RANKS));
+        Inventory inv = Bukkit.createInventory(holder, 27, Text.mm(title(LABEL_RANKS, TITLE_RANKS)));
         holder.bind(inv);
         decorate(inv);
         inv.setItem(4, balanceHead(player));
@@ -130,7 +143,8 @@ public final class MenuManager {
     public void openDurations(Player player, DonateRank rank) {
         ShopHolders.DurationHolder holder = new ShopHolders.DurationHolder(rank.id());
         Inventory inv = Bukkit.createInventory(holder, 27,
-                Text.mm("<gradient:#e9d5ff:#7c3aed><bold>✦ " + stripTags(rank.displayName()) + " — срок ✦</bold></gradient>"));
+                Text.mm(title(LABEL_TIME,
+                        "<gradient:#e9d5ff:#7c3aed><bold>✦ " + stripTags(rank.displayName()) + " — срок ✦</bold></gradient>")));
         holder.bind(inv);
         decorate(inv);
 
@@ -182,7 +196,7 @@ public final class MenuManager {
 
     public void openItems(Player player) {
         ShopHolders.ItemsHolder holder = new ShopHolders.ItemsHolder();
-        Inventory inv = Bukkit.createInventory(holder, 27, Text.mm(TITLE_ITEMS));
+        Inventory inv = Bukkit.createInventory(holder, 27, Text.mm(title(LABEL_ITEMS, TITLE_ITEMS)));
         holder.bind(inv);
         decorate(inv);
         inv.setItem(4, balanceHead(player));
@@ -210,7 +224,7 @@ public final class MenuManager {
     public void openConfirmRank(Player player, DonateRank rank, DurationOption duration) {
         Quote quote = plugin.ranks().quote(player, rank, duration);
         ShopHolders.ConfirmHolder holder = ShopHolders.ConfirmHolder.rank(rank.id(), duration.id());
-        Inventory inv = Bukkit.createInventory(holder, 27, Text.mm(TITLE_CONFIRM));
+        Inventory inv = Bukkit.createInventory(holder, 27, Text.mm(title(LABEL_BUY, TITLE_CONFIRM)));
         holder.bind(inv);
         decorate(inv);
         inv.setItem(4, button(rank.material(), rank.displayName(),
@@ -225,7 +239,7 @@ public final class MenuManager {
 
     public void openConfirmItem(Player player, ShopProduct product) {
         ShopHolders.ConfirmHolder holder = ShopHolders.ConfirmHolder.item(product.id());
-        Inventory inv = Bukkit.createInventory(holder, 27, Text.mm(TITLE_CONFIRM));
+        Inventory inv = Bukkit.createInventory(holder, 27, Text.mm(title(LABEL_BUY, TITLE_CONFIRM)));
         holder.bind(inv);
         decorate(inv);
         List<String> lore = new ArrayList<>(product.description());
@@ -343,6 +357,14 @@ public final class MenuManager {
 
     private static String plainDuration(DurationOption d) {
         return d.permanent() ? "Навсегда" : d.days() + " дней";
+    }
+
+    /** Заголовок окна с надписью из ресурспака (см. LABEL_*); при gui-labels: false — без неё. */
+    private String title(char label, String title) {
+        if (!plugin.getConfig().getBoolean("gui-labels", true)) {
+            return title;
+        }
+        return "<white><font:donateshop:gui>\uE000" + label + "\uE001</font></white>" + title;
     }
 
     /** Убрать MiniMessage-теги (для заголовка окна, где градиент строится заново). */

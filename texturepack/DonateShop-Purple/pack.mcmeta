@@ -1,0 +1,16 @@
+{
+  "pack": {
+    "pack_format": 75,
+    "description": [
+      {
+        "text": "DonateShop Purple",
+        "color": "#a855f7",
+        "bold": true
+      },
+      {
+        "text": "\nПиксельные фиолетовые GUI для магазина",
+        "color": "#c4b5fd"
+      }
+    ]
+  }
+}
