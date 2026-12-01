@@ -314,27 +314,33 @@ def main():
         }
     })
 
-    # 1) общий фон всех сундучных окон 3x9
-    save(draw_container(), "assets/minecraft/textures/gui/container/generic_54.png")
+    # 1) общий фон всех сундучных окон 3x9.
+    #    Если в texturepack/source/ лежит свой generic_54.png (авторский фон) — берётся он,
+    #    иначе рисуется встроенный.
+    custom_bg = os.path.join(ROOT, "source", "generic_54.png")
+    if os.path.exists(custom_bg):
+        dst = os.path.join(PACK, "assets/minecraft/textures/gui/container/generic_54.png")
+        os.makedirs(os.path.dirname(dst), exist_ok=True)
+        shutil.copyfile(custom_bg, dst)
+    else:
+        save(draw_container(), "assets/minecraft/textures/gui/container/generic_54.png")
 
-    # 2) плитка рамки (PURPLE_STAINED_GLASS_PANE) — только в интерфейсе (gui),
-    #    в руке / на земле / блок остаются ванильными
-    save(draw_pane(), "assets/donateshop/textures/item/pane.png")
+    # 2) плитка рамки меню. Это ОТДЕЛЬНАЯ модель предмета donateshop:pane: плагин ставит её
+    #    (компонент item_model) только на панели рамки в окнах DonateShop. Обычные фиолетовые
+    #    стеклянные панели в остальной игре (инвентарь, чужие меню, рука, блок) остаются ванильными.
+    custom_pane = os.path.join(ROOT, "source", "pane.png")
+    if os.path.exists(custom_pane):
+        dst = os.path.join(PACK, "assets/donateshop/textures/item/pane.png")
+        os.makedirs(os.path.dirname(dst), exist_ok=True)
+        shutil.copyfile(custom_pane, dst)
+    else:
+        save(draw_pane(), "assets/donateshop/textures/item/pane.png")
     write_json(os.path.join(ASSETS, "donateshop/models/item/pane.json"), {
         "parent": "minecraft:item/generated",
         "textures": {"layer0": "donateshop:item/pane"},
     })
-    write_json(os.path.join(ASSETS, "minecraft/items/purple_stained_glass_pane.json"), {
-        "model": {
-            "type": "minecraft:select",
-            "property": "minecraft:display_context",
-            "cases": [
-                {"when": ["gui"],
-                 "model": {"type": "minecraft:model", "model": "donateshop:item/pane"}},
-            ],
-            "fallback": {"type": "minecraft:model",
-                         "model": "minecraft:item/purple_stained_glass_pane"},
-        }
+    write_json(os.path.join(ASSETS, "donateshop/items/pane.json"), {
+        "model": {"type": "minecraft:model", "model": "donateshop:item/pane"},
     })
 
     # 3) шрифт donateshop:gui — надпись на каждое окно (плашка-глиф) + пробелы-сдвиги

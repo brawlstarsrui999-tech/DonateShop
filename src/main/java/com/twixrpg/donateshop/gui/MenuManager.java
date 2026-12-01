@@ -11,6 +11,7 @@ import com.twixrpg.donateshop.service.RankService;
 import net.kyori.adventure.text.Component;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
+import org.bukkit.NamespacedKey;
 import org.bukkit.Sound;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.Inventory;
@@ -274,6 +275,10 @@ public final class MenuManager {
         ItemStack item = new ItemStack(Material.PURPLE_STAINED_GLASS_PANE);
         ItemMeta meta = item.getItemMeta();
         meta.displayName(Component.empty());
+        if (plugin.getConfig().getBoolean("gui-labels", true)) {
+            // своя текстура рамки из ресурспака — только у панелей в окнах DonateShop
+            meta.setItemModel(new NamespacedKey("donateshop", "pane"));
+        }
         item.setItemMeta(meta);
         return item;
     }
