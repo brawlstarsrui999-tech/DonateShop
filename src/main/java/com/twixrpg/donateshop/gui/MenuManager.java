@@ -64,7 +64,7 @@ public final class MenuManager {
         holder.bind(inv);
         decorate(inv);
         inv.setItem(4, balanceHead(player));
-        inv.setItem(11, button(Material.NETHERITE_CHESTPLATE,
+        inv.setItem(11, button("ranks", Material.NETHERITE_CHESTPLATE,
                 "<gradient:#e9d5ff:#a855f7><bold>Привилегии</bold></gradient>",
                 List.of(
                         "<#c4b5fd>Coal, Iron, Gold, Diamond,</#c4b5fd>",
@@ -75,7 +75,7 @@ public final class MenuManager {
                         "",
                         "<#f0abfc><bold>Нажмите, чтобы открыть ➜</bold></#f0abfc>"),
                 true));
-        inv.setItem(15, button(Material.NETHERITE_PICKAXE,
+        inv.setItem(15, button("items", Material.NETHERITE_PICKAXE,
                 "<gradient:#e9d5ff:#a855f7><bold>Предметы</bold></gradient>",
                 List.of(
                         "<#c4b5fd>Аметистовая Кирка, Лабрис Гефеста,</#c4b5fd>",
@@ -85,7 +85,7 @@ public final class MenuManager {
                         "",
                         "<#f0abfc><bold>Нажмите, чтобы открыть ➜</bold></#f0abfc>"),
                 true));
-        inv.setItem(22, button(Material.AMETHYST_SHARD,
+        inv.setItem(22, button("coin", Material.AMETHYST_SHARD,
                 "<gradient:#d8b4fe:#8b5cf6>TwixCoin</gradient>",
                 List.of(
                         "<#c4b5fd>Валюта магазина — TwixCoin (tk)</#c4b5fd>",
@@ -131,7 +131,7 @@ public final class MenuManager {
             }
             lore.add("");
             lore.add("<#f0abfc><bold>Нажмите, чтобы выбрать срок ➜</bold></#f0abfc>");
-            inv.setItem(CONTENT_SLOTS[i], button(rank.material(), rank.displayName(), lore,
+            inv.setItem(CONTENT_SLOTS[i], button(rank.id(), rank.material(), rank.displayName(), lore,
                     owned != null && owned.rankId().equals(rank.id())));
         }
         inv.setItem(18, backButton());
@@ -158,7 +158,7 @@ public final class MenuManager {
                     + (current == null ? owned.rankId() : RankService.plainName(current))
                     + "</#f0abfc> (" + plugin.ranks().durationText(owned) + ")</#c4b5fd>");
         }
-        inv.setItem(4, button(rank.material(), rank.displayName(), previewLore, true));
+        inv.setItem(4, button(rank.id(), rank.material(), rank.displayName(), previewLore, true));
 
         int[] slots = {11, 13, 15, 20, 22, 24};
         List<DurationOption> durations = plugin.config().durations();
@@ -168,7 +168,7 @@ public final class MenuManager {
             List<String> lore = new ArrayList<>();
             if (!quote.allowed()) {
                 lore.add("<#f87171>" + quote.denyReason() + "</#f87171>");
-                inv.setItem(slots[i], button(Material.BARRIER, duration.displayName(), lore, false));
+                inv.setItem(slots[i], button("lock", Material.BARRIER, duration.displayName(), lore, false));
                 continue;
             }
             lore.add("<#c4b5fd>Цена: <#f0abfc><bold>" + quote.price() + " tk</bold></#f0abfc></#c4b5fd>");
@@ -186,7 +186,7 @@ public final class MenuManager {
             lore.add(balance(player) >= quote.price()
                     ? "<#a7f3d0><bold>Нажмите, чтобы продолжить ➜</bold></#a7f3d0>"
                     : "<#f87171>Не хватает " + (quote.price() - balance(player)) + " tk</#f87171>");
-            inv.setItem(slots[i], button(duration.material(), duration.displayName(), lore, duration.permanent()));
+            inv.setItem(slots[i], button(duration.id(), duration.material(), duration.displayName(), lore, duration.permanent()));
         }
         inv.setItem(18, backButton());
         player.openInventory(inv);
@@ -213,7 +213,7 @@ public final class MenuManager {
             lore.add(balance(player) >= product.price()
                     ? "<#f0abfc><bold>Нажмите, чтобы купить ➜</bold></#f0abfc>"
                     : "<#f87171>Не хватает " + (product.price() - balance(player)) + " tk</#f87171>");
-            inv.setItem(CONTENT_SLOTS[i], button(product.material(), product.displayName(), lore, true));
+            inv.setItem(CONTENT_SLOTS[i], button(product.id(), product.material(), product.displayName(), lore, true));
         }
         inv.setItem(18, backButton());
         player.openInventory(inv);
@@ -228,7 +228,7 @@ public final class MenuManager {
         Inventory inv = Bukkit.createInventory(holder, 27, Text.mm(title(LABEL_BUY, TITLE_CONFIRM)));
         holder.bind(inv);
         decorate(inv);
-        inv.setItem(4, button(rank.material(), rank.displayName(),
+        inv.setItem(4, button(rank.id(), rank.material(), rank.displayName(),
                 List.of("<#c4b5fd>Срок: </#c4b5fd>" + duration.displayName(),
                         "<#c4b5fd>Цена: <#f0abfc><bold>" + quote.price() + " tk</bold></#f0abfc></#c4b5fd>"), true));
         inv.setItem(13, infoPaper(player, quote.price()));
@@ -246,7 +246,7 @@ public final class MenuManager {
         List<String> lore = new ArrayList<>(product.description());
         lore.add("");
         lore.add("<#c4b5fd>Цена: <#f0abfc><bold>" + product.price() + " tk</bold></#f0abfc></#c4b5fd>");
-        inv.setItem(4, button(product.material(), product.displayName(), lore, true));
+        inv.setItem(4, button(product.id(), product.material(), product.displayName(), lore, true));
         inv.setItem(13, infoPaper(player, product.price()));
         inv.setItem(11, confirmButton(product.price()));
         inv.setItem(15, cancelButton());
@@ -264,7 +264,7 @@ public final class MenuManager {
                 inv.setItem(slot, filler);
             }
         }
-        ItemStack shard = button(Material.AMETHYST_SHARD, " ", List.of(), false);
+        ItemStack shard = button("shard", Material.AMETHYST_SHARD, " ", List.of(), false);
         inv.setItem(0, shard);
         inv.setItem(8, shard);
         inv.setItem(inv.getSize() - 9, shard);
@@ -286,12 +286,14 @@ public final class MenuManager {
     private ItemStack balanceHead(Player player) {
         ItemStack head = new ItemStack(Material.PLAYER_HEAD);
         if (head.getItemMeta() instanceof SkullMeta skull) {
-            skull.setOwningPlayer(player);
+            skull.setItemModel(new NamespacedKey("donateshop", "shop/profile"));
             skull.displayName(Text.itemText("<gradient:#f5d0fe:#a855f7><bold>" + player.getName() + "</bold></gradient>"));
             OwnedRank owned = plugin.ranks().activeOwned(player.getUniqueId());
             List<String> lore = new ArrayList<>();
             lore.add("<#c4b5fd>Баланс: <#f0abfc><bold>" + balance(player) + " tk</bold></#f0abfc> (TwixCoin)</#c4b5fd>");
-            if (owned == null) {
+            if (!plugin.ranks().ready(player.getUniqueId())) {
+                lore.add("<red>Данные LuckPerms пока недоступны</red>");
+            } else if (owned == null) {
                 lore.add("<#a78bfa>Привилегия: нет</#a78bfa>");
             } else {
                 DonateRank rank = plugin.config().rank(owned.rankId());
@@ -306,7 +308,7 @@ public final class MenuManager {
 
     private ItemStack infoPaper(Player player, int price) {
         int balance = balance(player);
-        return button(Material.PAPER,
+        return button("total", Material.PAPER,
                 "<gradient:#e9d5ff:#a78bfa><bold>Итого</bold></gradient>",
                 List.of(
                         "<#c4b5fd>К оплате: <#f0abfc><bold>" + price + " tk</bold></#f0abfc></#c4b5fd>",
@@ -316,30 +318,36 @@ public final class MenuManager {
     }
 
     private ItemStack confirmButton(int price) {
-        return button(Material.GREEN_CONCRETE,
+        return button("confirm", Material.GREEN_CONCRETE,
                 "<#a7f3d0><bold>✔ Подтвердить покупку</bold></#a7f3d0>",
                 List.of("<#c4b5fd>Спишется <#f0abfc>" + price + " tk</#f0abfc> (TwixCoin)</#c4b5fd>"),
                 false);
     }
 
     private ItemStack cancelButton() {
-        return button(Material.RED_CONCRETE,
+        return button("cancel", Material.RED_CONCRETE,
                 "<#f87171><bold>✘ Отмена</bold></#f87171>",
                 List.of("<#c4b5fd>Вернуться назад</#c4b5fd>"),
                 false);
     }
 
     private ItemStack backButton() {
-        return button(Material.ARROW,
+        return button("back", Material.ARROW,
                 "<gradient:#d8b4fe:#8b5cf6><bold>⬅ Назад</bold></gradient>",
                 List.of("<#a78bfa>В главное меню</#a78bfa>"),
                 false);
     }
 
-    private ItemStack button(Material material, String name, List<String> lore, boolean glint) {
+    private static final java.util.Set<String> MODELS = java.util.Set.of(
+            "ranks", "items", "shard", "coin", "lock", "total", "confirm", "cancel", "back",
+            "coal", "iron", "gold", "diamond", "emerald", "netherit", "7d", "15d", "forever",
+            "pickaxe", "axe", "sword", "cell_basic", "cell_advanced", "cell_hybrid", "cell_perfect");
+
+    private ItemStack button(String model, Material material, String name, List<String> lore, boolean glint) {
         ItemStack item = new ItemStack(material);
         ItemMeta meta = item.getItemMeta();
         if (meta != null) {
+            if (MODELS.contains(model)) meta.setItemModel(new NamespacedKey("donateshop", "shop/" + model));
             meta.displayName(Text.itemText(name));
             if (lore != null && !lore.isEmpty()) {
                 meta.lore(Text.itemLore(lore));

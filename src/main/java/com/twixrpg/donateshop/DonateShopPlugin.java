@@ -69,6 +69,7 @@ public final class DonateShopPlugin extends JavaPlugin implements Listener {
 
         Bukkit.getPluginManager().registerEvents(new GuiListener(this), this);
         Bukkit.getPluginManager().registerEvents(this, this);
+        Bukkit.getPluginManager().registerEvents(new ShopItems(this), this);
 
         // проверка истечения привилегий у онлайн-игроков — раз в минуту
         Bukkit.getScheduler().runTaskTimer(this, () -> {
@@ -88,15 +89,12 @@ public final class DonateShopPlugin extends JavaPlugin implements Listener {
         }
     }
 
-    /** При входе: проверить истечение срока и пересинхронизировать временную группу LuckPerms. */
     @EventHandler
     public void onJoin(PlayerJoinEvent event) {
         Player player = event.getPlayer();
         Bukkit.getScheduler().runTaskLater(this, () -> {
             if (!player.isOnline()) return;
-            if (!rankService.checkExpiry(player)) {
-                rankService.resyncOnJoin(player);
-            }
+            rankService.checkExpiry(player);
         }, 20L);
     }
 
@@ -117,8 +115,7 @@ public final class DonateShopPlugin extends JavaPlugin implements Listener {
             String raw = Files.readString(cfgFile.toPath(), StandardCharsets.UTF_8);
             String updated = raw
                     .replace("\n  netherite:\n", "\n  netherit:\n")
-                    .replace("\r\n  netherite:\r\n", "\r\n  netherit:\r\n")
-                    .replace("group: netherite", "group: netherit");
+                    .replace("\r\n  netherite:\r\n", "\r\n  netherit:\r\n");
             if (!updated.equals(raw)) {
                 Files.writeString(cfgFile.toPath(), updated, StandardCharsets.UTF_8);
                 getLogger().info("[DonateShop] config.yml обновлён: айди привилегии netherite -> netherit.");

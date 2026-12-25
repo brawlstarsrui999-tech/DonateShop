@@ -59,7 +59,9 @@ public final class DonshopCommand implements CommandExecutor, TabCompleter {
                     return true;
                 }
                 OwnedRank owned = plugin.ranks().activeOwned(player.getUniqueId());
-                if (owned == null) {
+                if (!plugin.ranks().ready(player.getUniqueId())) {
+                    player.sendMessage(Text.mm("<red>Данные LuckPerms пока недоступны.</red>"));
+                } else if (owned == null) {
                     player.sendMessage(Text.mm(plugin.config().msg("rank-info-none")));
                 } else {
                     DonateRank rank = plugin.config().rank(owned.rankId());
@@ -136,7 +138,10 @@ public final class DonshopCommand implements CommandExecutor, TabCompleter {
             sender.sendMessage(Text.mm(plugin.config().msg("player-not-found")));
             return;
         }
-        plugin.ranks().removeRank(target);
+        if (!plugin.ranks().removeRank(target)) {
+            sender.sendMessage(Text.mm("<red>Нет доступной для снятия прямой группы LuckPerms.</red>"));
+            return;
+        }
         sender.sendMessage(Text.mm(plugin.config().msg("admin-removerank",
                 "player", target.getName())));
     }

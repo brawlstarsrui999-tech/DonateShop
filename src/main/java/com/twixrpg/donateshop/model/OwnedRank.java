@@ -1,7 +1,7 @@
 package com.twixrpg.donateshop.model;
 
 /**
- * Активная привилегия игрока (хранится в players.yml).
+ * Привилегия LuckPerms или запись для напоминания об истечении.
  * expiresAtMillis: -1 — навсегда, иначе момент окончания (epoch millis).
  */
 public record OwnedRank(String rankId, long expiresAtMillis) {

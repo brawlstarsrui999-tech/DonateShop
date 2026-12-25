@@ -10,7 +10,7 @@ import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.logging.Logger;
 
-/** Хранение активных привилегий игроков в plugins/DonateShop/players.yml. */
+/** Хранение напоминаний о покупках в plugins/DonateShop/players.yml. */
 public final class PlayerDataStore {
 
     private final File file;

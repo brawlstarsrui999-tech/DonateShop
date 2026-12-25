@@ -1,3 +1,5 @@
+Для новых иконок и предметов используйте [общий ресурспак TwixRPG](https://github.com/brawlstarsrui999-tech/Resurspack/blob/cutegpt/TwixRPG-Full.zip). Ниже описана прежняя отдельная сборка оформления окон.
+
 # DonateShop Purple — текстурпак для GUI DonateShop
 
 Пиксельный фиолетовый ресурспак под меню плагина **DonateShop** (Minecraft **1.21.11**, `pack_format` 75).

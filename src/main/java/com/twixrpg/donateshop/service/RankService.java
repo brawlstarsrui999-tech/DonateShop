@@ -13,10 +13,6 @@ import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
 import java.util.UUID;
 
-/**
- * Привилегии: расчёт цены/апгрейда, выдача групп через LuckPerms
- * (консольные команды lp user ...), хранение срока и истечение.
- */
 public final class RankService {
 
     private static final DateTimeFormatter DATE_FORMAT =
@@ -31,18 +27,15 @@ public final class RankService {
     }
 
     public boolean luckPermsAvailable() {
-        return Bukkit.getPluginManager().getPlugin("LuckPerms") != null;
+        return Bukkit.getPluginManager().isPluginEnabled("LuckPerms");
     }
 
-    /** Активная (не истёкшая) привилегия игрока или null. Просроченная здесь не удаляется — это делает checkExpiry. */
+    public boolean ready(UUID uuid) {
+        return luckPermsAvailable() && LuckPermsRanks.ready(uuid);
+    }
+
     public OwnedRank activeOwned(UUID uuid) {
-        OwnedRank owned = store.get(uuid);
-        if (owned == null || owned.expired(System.currentTimeMillis())) return null;
-        return owned;
-    }
-
-    public OwnedRank rawOwned(UUID uuid) {
-        return store.get(uuid);
+        return ready(uuid) ? LuckPermsRanks.current(uuid, plugin.config().ranks()) : null;
     }
 
     /**
@@ -55,6 +48,7 @@ public final class RankService {
      *    (срок считается с момента покупки), младшую — нельзя, пока активна старшая.
      */
     public Quote quote(Player player, DonateRank target, DurationOption duration) {
+        if (!ready(player.getUniqueId())) return Quote.deny("Данные LuckPerms пока недоступны.");
         OwnedRank owned = activeOwned(player.getUniqueId());
         if (owned == null) {
             return Quote.allow(plugin.config().priceFor(target, duration), "NEW");
@@ -91,13 +85,13 @@ public final class RankService {
 
     /**
      * Выдать привилегию и записать срок. Вызывать только ПОСЛЕ успешного списания TwixCoin.
-     * При неудаче команд LuckPerms возвращает false — вызывающий код возвращает деньги.
+     * При отказе LuckPerms возвращает false — вызывающий код возвращает деньги.
      */
     public boolean grant(Player player, DonateRank rank, DurationOption duration, Quote quote) {
         if (!luckPermsAvailable()) return false;
         OwnedRank previous = activeOwned(player.getUniqueId());
         DonateRank previousRank = previous == null ? null : plugin.config().rank(previous.rankId());
-        String name = player.getName();
+
 
         long now = System.currentTimeMillis();
         long expires;
@@ -109,21 +103,7 @@ public final class RankService {
             expires = now + duration.days() * 86_400_000L;
         }
 
-        boolean ok = true;
-        // снять старую группу, если привилегия меняется
-        if (previousRank != null && !previousRank.group().equalsIgnoreCase(rank.group())) {
-            ok &= dispatch("lp user " + name + " parent remove " + previousRank.group());
-        }
-        // снять целевую группу, чтобы временный срок не смешался с вечным (и наоборот)
-        ok &= dispatch("lp user " + name + " parent remove " + rank.group());
-        if (expires == OwnedRank.PERMANENT) {
-            ok &= dispatch("lp user " + name + " parent add " + rank.group());
-        } else {
-            long seconds = Math.max(1L, (expires - now) / 1000L);
-            ok &= dispatch("lp user " + name + " parent addtemp " + rank.group() + " " + seconds + "s");
-        }
-        if (!ok) return false;
-
+        if (!LuckPermsRanks.replace(player.getUniqueId(), previousRank, rank, expires)) return false;
         store.set(player.getUniqueId(), new OwnedRank(rank.id(), expires));
         return true;
     }
@@ -142,52 +122,23 @@ public final class RankService {
 
     /** Снять привилегию полностью (группу LuckPerms + запись). */
     public boolean removeRank(Player target) {
-        OwnedRank owned = store.get(target.getUniqueId());
-        if (owned == null) return false;
-        DonateRank rank = plugin.config().rank(owned.rankId());
-        if (rank != null && luckPermsAvailable()) {
-            dispatch("lp user " + target.getName() + " parent remove " + rank.group());
-        }
-        store.remove(target.getUniqueId());
+        UUID id = target.getUniqueId();
+        OwnedRank owned = activeOwned(id);
+        if (owned == null || !LuckPermsRanks.replace(id, plugin.config().rank(owned.rankId()), null, 0)) return false;
+        store.remove(id);
         return true;
     }
 
-    /**
-     * Проверить истечение срока: снять группу LuckPerms, удалить запись, уведомить игрока.
-     * Возвращает true, если привилегия только что истекла.
-     */
-    public boolean checkExpiry(Player player) {
-        OwnedRank owned = store.get(player.getUniqueId());
-        if (owned == null || !owned.expired(System.currentTimeMillis())) return false;
-        DonateRank rank = plugin.config().rank(owned.rankId());
-        if (rank != null && luckPermsAvailable()) {
-            dispatch("lp user " + player.getName() + " parent remove " + rank.group());
-        }
-        store.remove(player.getUniqueId());
-        if (rank != null) {
+    /** Local receipts are only reminders. LuckPerms manages all expirations. */
+    public void checkExpiry(Player player) {
+        UUID id = player.getUniqueId();
+        OwnedRank receipt = store.get(id);
+        if (receipt == null || !receipt.expired(System.currentTimeMillis()) || !ready(id)) return;
+        store.remove(id);
+        DonateRank rank = plugin.config().rank(receipt.rankId());
+        if (rank != null && activeOwned(id) == null) {
             player.sendMessage(com.twixrpg.donateshop.Text.mm(plugin.config().msg("rank-expired",
                     "rank", rank.displayName())));
-        }
-        return true;
-    }
-
-    /** Пересинхронизировать временную группу LuckPerms с оставшимся сроком (при входе игрока). */
-    public void resyncOnJoin(Player player) {
-        OwnedRank owned = activeOwned(player.getUniqueId());
-        if (owned == null || owned.permanent() || !luckPermsAvailable()) return;
-        DonateRank rank = plugin.config().rank(owned.rankId());
-        if (rank == null) return;
-        long seconds = Math.max(1L, (owned.expiresAtMillis() - System.currentTimeMillis()) / 1000L);
-        dispatch("lp user " + player.getName() + " parent remove " + rank.group());
-        dispatch("lp user " + player.getName() + " parent addtemp " + rank.group() + " " + seconds + "s");
-    }
-
-    private boolean dispatch(String command) {
-        try {
-            return Bukkit.dispatchCommand(Bukkit.getConsoleSender(), command);
-        } catch (Exception e) {
-            plugin.getLogger().warning("[DonateShop] Ошибка команды '" + command + "': " + e.getMessage());
-            return false;
         }
     }
 
